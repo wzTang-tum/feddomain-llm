@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "feddomain-llm"
+version = "0.1.0"
+description = "Resource-aware, privacy-evaluated federated LoRA platform for heterogeneous domain adaptation"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0",
+    "transformers>=4.36,<4.41",
+    "datasets>=2.16,<2.20",
+    "peft>=0.9,<0.11",
+    "accelerate>=0.27,<0.30",
+    "scikit-learn>=1.1",
+    "pandas>=1.5",
+    "numpy>=1.23,<2.0",
+    "matplotlib>=3.6",
+    "PyYAML>=6.0",
+    "flwr[simulation]>=1.8,<1.12",
+    # Reuses the already-built, unit-tested LoRA privacy-audit library instead
+    # of reimplementing canary exposure / membership inference from scratch.
+    "lora-privacy-audit @ file:///D:/TUM/Trustworthy%20Distributed%20Learning/project/Lora",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+feddomain = "feddomain.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["feddomain*", "baselines*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

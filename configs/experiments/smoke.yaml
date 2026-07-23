@@ -1,0 +1,65 @@
+# Smoke test: verifies the whole pipeline (data -> heterogeneous-rank
+# federated training -> aggregation -> eval -> privacy audit) runs and
+# produces sane output in well under a minute. Not meant to produce a good
+# model -- see baseline_*.yaml for that.
+experiment_name: smoke
+seed: 42
+output_dir: results
+
+model:
+  name: distilgpt2
+  dtype: float32
+  max_seq_length: 128
+
+lora:
+  alpha: 16
+  dropout: 0.05
+  global_rank: 4
+
+data:
+  dataset: dolly
+  partition: domain
+  val_fraction: 0.2
+  max_samples: 300
+
+federation:
+  num_rounds: 2
+  strategy: resource_aware_svd
+  fraction_fit: 1.0
+  client_selection: resource_aware
+  local_epochs: 1
+  local_batch_size: 4
+  learning_rate: 0.0002
+  data_alpha: 1.0
+  quality_beta: 0.0
+  time_lambda: 0.0
+
+privacy:
+  enabled: true
+  num_canaries: 2
+  canary_repeats: 4
+  num_reference_candidates: 50
+  eval_every_n_rounds: 1
+
+clients:
+  - id: client_low
+    gpu_memory_gb: 4
+    compute_score: 0.3
+    bandwidth_mbps: 8
+    max_round_time_s: 120
+    lora_rank_candidates: [2]
+    local_epoch_candidates: [1]
+  - id: client_mid
+    gpu_memory_gb: 8
+    compute_score: 0.6
+    bandwidth_mbps: 20
+    max_round_time_s: 120
+    lora_rank_candidates: [2, 4]
+    local_epoch_candidates: [1]
+  - id: client_high
+    gpu_memory_gb: 16
+    compute_score: 1.0
+    bandwidth_mbps: 50
+    max_round_time_s: 120
+    lora_rank_candidates: [4]
+    local_epoch_candidates: [1, 2]

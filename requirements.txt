@@ -1,0 +1,14 @@
+# torch is intentionally NOT pinned here -- the venv is created with
+# --system-site-packages specifically to reuse the already-installed
+# CUDA build of torch instead of re-downloading it.
+transformers>=4.36,<4.41
+datasets>=2.16,<2.20
+peft>=0.9,<0.11
+accelerate>=0.27,<0.30
+scikit-learn>=1.1
+pandas>=1.5
+numpy>=1.23,<2.0
+matplotlib>=3.6
+PyYAML>=6.0
+flwr[simulation]>=1.8,<1.12
+pytest>=7.0
