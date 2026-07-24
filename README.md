@@ -153,11 +153,32 @@ membership-inference AUC (0.654) is visibly higher than any federated run
 (~0.54), a first (small-scale, distilgpt2-sized, not yet significance-tested)
 signal that pooling raw data is a measurably worse privacy trade than
 federating it -- exactly the RQ4 question this platform exists to ask
-properly at a larger scale. `results/*/round_client_metrics.csv`,
-`round_summary.csv`, and `privacy_metrics.json` from these runs are the
-source of these numbers; results from the Qwen2.5-0.5B run
-(`baseline_qwen_resource_aware.yaml`) land in
-`results/baseline_qwen_resource_aware/` once that longer run finishes.
+properly at a larger scale.
+
+### Qwen2.5-0.5B-Instruct headline run (5 domain-silo clients, 5 rounds, 4000 Dolly-15k examples)
+
+Single-seed, single GPU (RTX 3060 Laptop, 6GB, fp32) -- not yet the
+multi-seed sweep planned for Week 2, but the first real-model comparison
+between the proposed heterogeneous-rank strategy and uniform-rank FedAvg
+on identical data/client/round budgets:
+
+| Run | Strategy | Final global perplexity | MI ROC-AUC (round 5) | Mean canary exposure | Wall-clock time | Upload+download bytes |
+|---|---|---|---|---|---|---|
+| Federated | `resource_aware_svd` (heterogeneous rank, resource-aware selection) | **9.415** | 0.416 | 3.243 | **~86.8 min** | **43.25 MB** |
+| Federated | `fedavg_lora` (uniform rank 8) | 9.504 | 0.416 | 3.021 | ~95.5 min | 54.07 MB |
+
+The proposed strategy matches or slightly beats uniform-rank FedAvg on
+utility (perplexity 9.415 vs 9.504) while cutting communication by ~20%
+and wall-clock time by ~9 minutes, because low-resource clients train and
+upload at rank 2-4 instead of being forced to rank 8. Membership-inference
+risk is statistically indistinguishable between the two (both ROC-AUC
+0.416, i.e. no detectable membership signal above chance at this scale) --
+heterogeneous-rank aggregation does not appear to cost privacy relative to
+homogeneous FedAvg. This is exactly the RQ2/RQ3 tradeoff the platform is
+built to quantify; still single-seed, so treat the gap as suggestive, not
+conclusive, until the Week 2 multi-seed sweep. `results/*/round_client_metrics.csv`,
+`round_summary.csv`, and `privacy_metrics.json` from these two runs are
+the source of these numbers.
 
 ## Roadmap
 
